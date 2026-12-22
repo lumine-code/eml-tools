@@ -1,0 +1,98 @@
+{
+  "title": "eml-tools",
+  "description": "Follow the delivery route and inspect the results recorded by mail servers.",
+  "recordedOn": "2026-12-22",
+  "sourceRevision": "36c00b9a27b9426d6cfe9836e759e345f148402b",
+  "themeSourceRevision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+  "mode": "normal",
+  "fontSettings": "default",
+  "scenario": "demo.js",
+  "recipeHash": "8f22e0bfc67f8e5d77d6dafea7800532910eefbbb93ec6c70e88aa5f8aacb21e",
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "electron": "45.8.2",
+    "chrome": "156.0.8078.159",
+    "devicePixelRatio": 1,
+    "locale": "en-GB",
+    "fontFamily": "Fira Code, Menlo, DejaVu Sans Mono, Consolas, monospace",
+    "fontSize": 14,
+    "themes": ["one-day-syntax", "one-day-ui"]
+  },
+  "viewport": { "width": 1120, "height": 640 },
+  "cornerRadius": 10,
+  "privacy": { "version": 1, "location": "local-scratch", "textChecked": true },
+  "sources": {
+    "editor": {
+      "revision": "1e2e8e94823acaf20d461fa0cbf252320d9d5857",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "package": {
+      "revision": "36c00b9a27b9426d6cfe9836e759e345f148402b",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "eml-tools": {
+      "revision": "36c00b9a27b9426d6cfe9836e759e345f148402b",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "eml-preview": {
+      "revision": "20e43b9e1ba9410377f265b0216378d194ccc009",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "language-eml": {
+      "revision": "d7c9208ad82c2d6250b82360d8193a6d07d24271",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "navigation-panel": {
+      "revision": "ed78fccb8ec0c6f9bf3ad44f9fa354cac7de5eb3",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "one-theme": {
+      "revision": "c21d522d79d2accebe8e84c4034bd6d2a8c091e6",
+      "dirty": false,
+      "workingTreeHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  },
+  "fixtures": [
+    {
+      "file": "Review.eml",
+      "sha256": "bc6ebe216df3fd1994cd45508f85cb361e9fed5386355694c8b3f235da126d01"
+    }
+  ],
+  "images": [
+    {
+      "file": "demo.png",
+      "label": "Follow the delivery route and inspect the results recorded by mail servers.",
+      "width": 1120,
+      "height": 640,
+      "sha256": "b159f15678cc448c4b2a6c5e7bab0f28ed2b79ef787735049c0ee33e052cd186"
+    },
+    {
+      "file": "demo-mime.png",
+      "label": "Inspect nested MIME parts and their encodings beside the message outline.",
+      "width": 1120,
+      "height": 640,
+      "sha256": "e805bffcd102e820ecc53e4cfa142a90c1485fe4aeb4dcbd09c1584b5e41e825"
+    },
+    {
+      "file": "demo-source.png",
+      "label": "Navigate the live source by header, body type and decoded attachment name.",
+      "width": 1120,
+      "height": 640,
+      "sha256": "3070691f589aed7df0668c18b8db6fd0289ca306c638eafb9b01a556bc55310c"
+    },
+    {
+      "file": "demo-preview.png",
+      "label": "Browse the rendered message, its attachments and quoted replies in Navigation Panel.",
+      "width": 1120,
+      "height": 640,
+      "sha256": "490d57e02fbfc567dddcfefbb862b4b81c8e7766479a9060ccb1a2ea3c327bc3"
+    }
+  ]
+}

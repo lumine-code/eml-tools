@@ -12,6 +12,14 @@ Analyze email messages and decode MIME content.
 - **Export**: save a decoded part, extract attachments or collect unique email addresses.
 - **Drafts**: create a separate plain-text copy with common identifiers replaced.
 
+![Follow the delivery route and inspect the results recorded by mail servers.](.github/demo.png)
+
+![Inspect nested MIME parts and their encodings beside the message outline.](.github/demo-mime.png)
+
+![Navigate the live source by header, body type and decoded attachment name.](.github/demo-source.png)
+
+![Browse the rendered message, its attachments and quoted replies in Navigation Panel.](.github/demo-preview.png)
+
 ## Installation
 
 To install `eml-tools` search for it in the Install pane of the Lumine settings, or run the command `lumine --install lumine-code/eml-tools`.
