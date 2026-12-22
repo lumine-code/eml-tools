@@ -1,0 +1,275 @@
+{
+  "menu": [
+    {
+      "label": "Packages",
+      "submenu": [
+        {
+          "label": "EML Tools",
+          "submenu": [
+            {
+              "label": "Show Email Inspector",
+              "command": "eml-tools:show-inspector"
+            },
+            {
+              "label": "Show Delivery Report",
+              "command": "eml-tools:show-delivery-report"
+            },
+            {
+              "label": "Show MIME Structure",
+              "command": "eml-tools:show-mime-structure"
+            },
+            {
+              "label": "Go to Source",
+              "command": "eml-tools:go-to-source"
+            },
+            {
+              "type": "separator"
+            },
+            {
+              "label": "Open Decoded Content",
+              "command": "eml-tools:open-decoded-content"
+            },
+            {
+              "label": "Copy Decoded Content",
+              "command": "eml-tools:copy-decoded-content"
+            },
+            {
+              "label": "Copy Content Type",
+              "command": "eml-tools:copy-content-type"
+            },
+            {
+              "label": "Copy Content ID",
+              "command": "eml-tools:copy-content-id"
+            },
+            {
+              "label": "Save MIME Part As…",
+              "command": "eml-tools:save-mime-part"
+            },
+            {
+              "type": "separator"
+            },
+            {
+              "label": "Decode Encoded Words",
+              "command": "eml-tools:decode-encoded-words"
+            },
+            {
+              "label": "Decode Base64",
+              "command": "eml-tools:decode-base64"
+            },
+            {
+              "label": "Encode Base64",
+              "command": "eml-tools:encode-base64"
+            },
+            {
+              "label": "Decode Quoted-Printable",
+              "command": "eml-tools:decode-quoted-printable"
+            },
+            {
+              "label": "Encode Quoted-Printable",
+              "command": "eml-tools:encode-quoted-printable"
+            },
+            {
+              "type": "separator"
+            },
+            {
+              "label": "Fold Header",
+              "command": "eml-tools:fold-header"
+            },
+            {
+              "label": "Unfold Header",
+              "command": "eml-tools:unfold-header"
+            },
+            {
+              "label": "Toggle Quote",
+              "command": "eml-tools:toggle-quote"
+            },
+            {
+              "type": "separator"
+            },
+            {
+              "label": "Extract Email Addresses",
+              "command": "eml-tools:extract-email-addresses"
+            },
+            {
+              "label": "Extract Attachments…",
+              "command": "eml-tools:extract-attachments"
+            },
+            {
+              "label": "Create Anonymized Copy…",
+              "command": "eml-tools:create-anonymized-copy"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context-menu": {
+    "lumine-text-editor:not([mini])[data-grammar~='eml']": [
+      {
+        "type": "separator"
+      },
+      {
+        "label": "EML Tools",
+        "submenu": [
+          {
+            "label": "Show Email Inspector",
+            "command": "eml-tools:show-inspector"
+          },
+          {
+            "label": "Show Delivery Report",
+            "command": "eml-tools:show-delivery-report"
+          },
+          {
+            "label": "Show MIME Structure",
+            "command": "eml-tools:show-mime-structure"
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "label": "Open Decoded Content",
+            "command": "eml-tools:open-decoded-content"
+          },
+          {
+            "label": "Copy Decoded Content",
+            "command": "eml-tools:copy-decoded-content"
+          },
+          {
+            "label": "Copy Content Type",
+            "command": "eml-tools:copy-content-type"
+          },
+          {
+            "label": "Copy Content ID",
+            "command": "eml-tools:copy-content-id"
+          },
+          {
+            "label": "Save MIME Part As…",
+            "command": "eml-tools:save-mime-part"
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "label": "Decode Encoded Words",
+            "command": "eml-tools:decode-encoded-words"
+          },
+          {
+            "label": "Decode Base64",
+            "command": "eml-tools:decode-base64"
+          },
+          {
+            "label": "Encode Base64",
+            "command": "eml-tools:encode-base64"
+          },
+          {
+            "label": "Decode Quoted-Printable",
+            "command": "eml-tools:decode-quoted-printable"
+          },
+          {
+            "label": "Encode Quoted-Printable",
+            "command": "eml-tools:encode-quoted-printable"
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "label": "Fold Header",
+            "command": "eml-tools:fold-header"
+          },
+          {
+            "label": "Unfold Header",
+            "command": "eml-tools:unfold-header"
+          },
+          {
+            "label": "Toggle Quote",
+            "command": "eml-tools:toggle-quote"
+          },
+          {
+            "type": "separator"
+          },
+          {
+            "label": "Extract Email Addresses",
+            "command": "eml-tools:extract-email-addresses"
+          },
+          {
+            "label": "Extract Attachments…",
+            "command": "eml-tools:extract-attachments"
+          },
+          {
+            "label": "Create Anonymized Copy…",
+            "command": "eml-tools:create-anonymized-copy"
+          }
+        ]
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    "[data-eml-header]": [
+      {
+        "type": "separator"
+      },
+      {
+        "label": "Show Email Inspector",
+        "command": "eml-tools:show-inspector"
+      },
+      {
+        "label": "Show Delivery Report",
+        "command": "eml-tools:show-delivery-report"
+      },
+      {
+        "label": "Show MIME Structure",
+        "command": "eml-tools:show-mime-structure"
+      },
+      {
+        "type": "separator"
+      },
+      {
+        "label": "Extract Email Addresses",
+        "command": "eml-tools:extract-email-addresses"
+      },
+      {
+        "label": "Create Anonymized Copy…",
+        "command": "eml-tools:create-anonymized-copy"
+      },
+      {
+        "type": "separator"
+      }
+    ],
+    ".eml-inspector .eml-part": [
+      {
+        "type": "separator"
+      },
+      {
+        "label": "Go to Source",
+        "command": "eml-tools:go-to-source"
+      },
+      {
+        "type": "separator"
+      },
+      {
+        "label": "Open Decoded Content",
+        "command": "eml-tools:open-decoded-content"
+      },
+      {
+        "label": "Copy Decoded Content",
+        "command": "eml-tools:copy-decoded-content"
+      },
+      {
+        "label": "Copy Content Type",
+        "command": "eml-tools:copy-content-type"
+      },
+      {
+        "label": "Copy Content ID",
+        "command": "eml-tools:copy-content-id"
+      },
+      {
+        "label": "Save MIME Part As…",
+        "command": "eml-tools:save-mime-part"
+      },
+      {
+        "type": "separator"
+      }
+    ]
+  }
+}

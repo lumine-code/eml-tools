@@ -1,0 +1,110 @@
+.eml-inspector {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  color: var(--text-color);
+  background: var(--syntax-background-color);
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
+  --inspector-space: calc(var(--ui-spacing) * 2);
+}
+.eml-inspector header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-spacing);
+  padding: var(--ui-spacing) var(--inspector-space);
+  background: var(--pane-item-background-color);
+  border-bottom: 1px solid var(--pane-item-border-color);
+}
+.eml-inspector header h1 {
+  margin: 0;
+  flex: 1 1 16em;
+  min-width: 0;
+  font-size: 1.35em;
+  font-weight: 600;
+  color: var(--text-color-highlight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eml-inspector .btn-group {
+  display: flex;
+  flex-wrap: wrap;
+}
+.eml-inspector .btn[aria-pressed="true"] {
+  background: var(--background-color-selected);
+  color: var(--text-color-selected);
+}
+.eml-inspector-scroll {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  user-select: text;
+  padding: var(--inspector-space);
+  font-size: var(--prose-font-size);
+  line-height: 1.55;
+}
+.eml-inspector h2 {
+  color: var(--text-color-highlight);
+  font-size: 1.18em;
+  margin: 1.6em 0 0.6em;
+  font-weight: 600;
+}
+.eml-inspector h2:first-child {
+  margin-top: 0;
+}
+.eml-inspector dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35em 2em;
+}
+.eml-inspector dt,
+.eml-inspector .muted {
+  color: var(--text-color-subtle);
+  font-weight: normal;
+}
+.eml-inspector dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.eml-inspector table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.eml-inspector th {
+  font-weight: 600;
+  background: var(--background-color-highlight);
+  color: var(--text-color-highlight);
+}
+.eml-inspector th,
+.eml-inspector td {
+  padding: 0.52em 0.6em;
+  border-bottom: 1px solid var(--base-border-color);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.eml-inspector .nowrap {
+  white-space: nowrap;
+}
+.eml-inspector .eml-source-link {
+  background: none;
+  border: 0;
+  color: var(--text-color-info);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+.eml-inspector .eml-source-link:hover {
+  text-decoration: underline;
+}
+.eml-inspector .eml-part:hover,
+.eml-inspector .eml-part:focus-within {
+  background: color-mix(in srgb, var(--text-color) 6%, transparent);
+}
+.eml-inspector .warning {
+  color: var(--text-color-warning);
+}

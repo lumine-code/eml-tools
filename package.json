@@ -1,0 +1,77 @@
+{
+  "name": "eml-tools",
+  "author": "lumine-code",
+  "version": "1.0.0",
+  "description": "Analyze email messages and decode MIME content.",
+  "keywords": [
+    "email",
+    "mime",
+    "base64",
+    "quoted-printable",
+    "delivery",
+    "anonymization",
+    "rfc822"
+  ],
+  "repository": "https://github.com/lumine-code/eml-tools",
+  "bugs": {
+    "url": "https://github.com/lumine-code/eml-tools/issues"
+  },
+  "license": "MIT",
+  "files": [
+    "lib",
+    "menus",
+    "styles",
+    "spec",
+    "LICENSE"
+  ],
+  "engines": {
+    "lumine": "^1.0.0",
+    "node": ">=24"
+  },
+  "specPackages": [
+    "language-eml",
+    "eml-preview",
+    "navigation-panel"
+  ],
+  "scripts": {
+    "test": "lumine --test spec",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-n": "^18.6.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  },
+  "main": "./lib/main",
+  "providedServices": {
+    "background-tips.provider": {
+      "versions": {
+        "1.0.0": "provideBackgroundTips"
+      }
+    },
+    "navigation.adapter": {
+      "versions": {
+        "1.0.0": "provideNavigationAdapter"
+      }
+    }
+  },
+  "consumedServices": {
+    "eml.message": {
+      "versions": {
+        "^1.0.0": "consumeMessage"
+      }
+    }
+  },
+  "dependencies": {
+    "html-to-text": "^10.0.1",
+    "iconv-lite": "^0.7.3",
+    "libmime": "^5.6.5",
+    "libqp": "^3.0.2",
+    "nodemailer": "^10.6.10"
+  }
+}

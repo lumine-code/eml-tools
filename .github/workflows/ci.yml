@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # npm may record the @lumine-code git forks with ssh URLs, but the runner
+      # has no ssh key, so rewrite them to anonymous HTTPS (the forks are public).
+      - name: Use HTTPS for GitHub git dependencies
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+
+  integration:
+    # Run the Jasmine spec suite inside a real Lumine build; the specs exercise
+    # the editor runtime (text editors, config, and service wiring).
+    name: Lumine integration specs on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    env:
+      LUMINE_JASMINE_REPORTER: list
+      LUMINE_DISABLE_SHELLING_OUT_FOR_ENVIRONMENT: "true"
+      LUMINE_HOME: ${{ github.workspace }}/eml-tools-spec-home
+      TEMP: ${{ github.workspace }}/eml-tools-spec-tmp
+      TMP: ${{ github.workspace }}/eml-tools-spec-tmp
+      TMPDIR: ${{ github.workspace }}/eml-tools-spec-tmp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: eml-tools
+      - uses: actions/checkout@v7
+        with:
+          repository: lumine-code/lumine
+          path: lumine
+      - name: Create the private home and temporary directory
+        run: mkdir -p "$TEMP" "$LUMINE_HOME/electronUserData"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: lumine/.nvmrc
+          cache: npm
+          cache-dependency-path: lumine/package-lock.json
+      - name: Install Linux build and headless-display dependencies
+        if: runner.os == 'Linux'
+        working-directory: lumine
+        run: node script/install-headless-dependencies.js xvfb libx11-dev libxkbfile-dev libsecret-1-dev
+      # npm records the @lumine-code git forks with ssh URLs, but the runner has
+      # no ssh key, so rewrite them to anonymous HTTPS (the forks are public).
+      - name: Use HTTPS for GitHub git dependencies
+        run: git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
+      - name: Install package dependencies
+        working-directory: eml-tools
+        run: npm ci --ignore-scripts
+      - name: Install editor dependencies
+        working-directory: lumine
+        run: |
+          install() { npm ci --ignore-scripts; }
+          install || install || install
+      - name: Download the Electron binary
+        working-directory: lumine
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node script/install-electron.js
+      - name: Rebuild native modules for Electron
+        working-directory: lumine
+        run: npm run build
+      # Some specs activate packages the editor no longer bundles; the manifest
+      # names them in `specPackages` and this clones them into a scratch
+      # LUMINE_HOME, exporting it (and LUMINE_TEST_PACKAGES) for the spec step.
+      - name: Install spec dependency packages
+        working-directory: lumine
+        run: node script/install-spec-packages.js --package ../eml-tools --home "$LUMINE_HOME" --github-env "$GITHUB_ENV"
+      - name: Run the Jasmine spec suite
+        working-directory: lumine
+        timeout-minutes: 20
+        run: |
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            xvfb-run --auto-servernum npm start -- --test ../eml-tools/spec
+          else
+            npm start -- --test ../eml-tools/spec
+          fi
