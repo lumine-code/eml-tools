@@ -61,6 +61,18 @@ describe("Email analysis", () => {
     expect(kept.parts.at(-1).name).toBe("attachment-1.csv");
     expect(data(kept, kept.parts.at(-1)).equals(data(model, model.parts.at(-1)))).toBe(true);
   });
+  it("converts an HTML-only message to plain text when anonymizing", () => {
+    const model = analyze(
+      [
+        "Content-Type: text/html; charset=UTF-8",
+        "",
+        '<p><strong>Hello</strong> <a href="https://example.invalid">reviewer</a> &amp; team<img alt="decoration"></p>',
+      ].join("\r\n"),
+    );
+    const clean = analyze(anonymize(model));
+    expect(clean.root.type).toBe("text/plain");
+    expect(decoded(clean, clean.root)).toBe("Hello reviewer & team");
+  });
 });
 
 describe("Email tools", () => {
