@@ -1,8 +1,10 @@
+const { describe, it, beforeEach, afterEach } = require("node:test");
+const assert = require("node:assert/strict");
 const path = require("node:path");
 const fs = require("node:fs/promises");
-const file = path.join(__dirname, "fixtures", "review.eml");
-const { analyze, decoded, data, filename, decode64 } = require("../lib/message");
-const { anonymize, route, extractAddresses } = require("../lib/analysis");
+const file = path.join(__dirname, "../../spec/fixtures", "review.eml");
+const { analyze, decoded, data, filename, decode64 } = require("../../lib/message");
+const { anonymize, route, extractAddresses } = require("../../lib/analysis");
 
 describe("Email analysis", () => {
   it("tracks nested MIME ranges, including folded filenames and a boundary prefix in the text", () => {
@@ -21,45 +23,48 @@ describe("Email analysis", () => {
         "",
       ].join("\r\n"),
     );
-    expect(model.parts.length).toBe(2);
+    assert.equal(model.parts.length, 2);
     const p = model.parts[1];
-    expect(filename(p)).toBe("plan-ł.txt");
-    expect(decoded(model, p)).toBe("Zażółć\r\n--abc");
-    expect(p.row).toBe(3);
+    assert.equal(filename(p), "plan-ł.txt");
+    assert.equal(decoded(model, p), "Zażółć\r\n--abc");
+    assert.equal(p.row, 3);
   });
   it("decodes legacy transfer encodings and rejects malformed binary as text", () => {
     let model = analyze(
       "Content-Type: text/plain; charset=windows-1250\nContent-Transfer-Encoding: quoted-printable\n\n=A3=F3d=9F",
     );
-    expect(decoded(model, model.root)).toBe("Łódź");
+    assert.equal(decoded(model, model.root), "Łódź");
     model = analyze("Content-Type: application/pdf\nContent-Transfer-Encoding: base64\n\nJVBERi0=");
-    expect(data(model, model.root).toString()).toBe("%PDF-");
-    expect(() => decoded(model, model.root)).toThrow();
-    expect(() => decode64("not#base64")).toThrow();
+    assert.equal(data(model, model.root).toString(), "%PDF-");
+    assert.throws(() => decoded(model, model.root));
+    assert.throws(() => decode64("not#base64"));
   });
   it("presents relay order, transport, delays, authentication and clock skew", async () => {
     const doc = await fs.readFile(file, "utf8");
     const result = route(analyze(doc).root);
-    expect(result.hops.map((x) => x.delay)).toEqual([3, 8]);
-    expect(result.hops[0].transport).toContain("TLSv1.3");
-    expect(result.authentication[0].value).toContain("dkim=pass");
-    expect(route(analyze(doc.replace("09:30:11", "09:30:01")).root).warnings[0]).toContain(
-      "negative",
+    assert.deepEqual(
+      result.hops.map((x) => x.delay),
+      [3, 8],
     );
-    expect(route(analyze("Subject: Hi\n\nhello").root).warnings.length).toBe(1);
+    assert.ok(result.hops[0].transport.includes("TLSv1.3"));
+    assert.ok(result.authentication[0].value.includes("dkim=pass"));
+    assert.ok(
+      route(analyze(doc.replace("09:30:11", "09:30:01")).root).warnings[0].includes("negative"),
+    );
+    assert.equal(route(analyze("Subject: Hi\n\nhello").root).warnings.length, 1);
   });
   it("redacts a new copy consistently and drops parts unless explicitly retained", async () => {
     const model = analyze(await fs.readFile(file));
     const clean = anonymize(model);
-    expect(clean).not.toContain("Novak");
-    expect(clean).not.toContain("example.org");
-    expect(clean).toContain("Person 1 at person1@example.invalid");
-    expect(clean).not.toContain("survey.csv");
-    expect(clean).not.toContain("Received:");
-    expect(extractAddresses(model)).toEqual(["ana@example.org", "design@example.org"]);
+    assert.ok(!clean.includes("Novak"));
+    assert.ok(!clean.includes("example.org"));
+    assert.ok(clean.includes("Person 1 at person1@example.invalid"));
+    assert.ok(!clean.includes("survey.csv"));
+    assert.ok(!clean.includes("Received:"));
+    assert.deepEqual(extractAddresses(model), ["ana@example.org", "design@example.org"]);
     const kept = analyze(anonymize(model, true));
-    expect(kept.parts.at(-1).name).toBe("attachment-1.csv");
-    expect(data(kept, kept.parts.at(-1)).equals(data(model, model.parts.at(-1)))).toBe(true);
+    assert.equal(kept.parts.at(-1).name, "attachment-1.csv");
+    assert.equal(data(kept, kept.parts.at(-1)).equals(data(model, model.parts.at(-1))), true);
   });
   it("converts an HTML-only message to plain text when anonymizing", () => {
     const model = analyze(
@@ -70,16 +75,15 @@ describe("Email analysis", () => {
       ].join("\r\n"),
     );
     const clean = analyze(anonymize(model));
-    expect(clean.root.type).toBe("text/plain");
-    expect(decoded(clean, clean.root)).toBe("Hello reviewer & team");
+    assert.equal(clean.root.type, "text/plain");
+    assert.equal(decoded(clean, clean.root), "Hello reviewer & team");
   });
 });
 
 describe("Email tools", () => {
   let main;
   beforeEach(async () => {
-    jasmine.useRealClock();
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    globalThis.attachToDOM(lumine.workspace.getElement());
     main = (await lumine.packages.activatePackage("eml-tools")).mainModule;
   });
   afterEach(async () => {
@@ -96,9 +100,13 @@ describe("Email tools", () => {
   it("uses the syntax tree for a source outline with part names and exact rows", async () => {
     const editor = await source();
     const adapter = main.provideNavigationAdapter();
-    expect(adapter.handlesItem(editor)).toBe(true);
-    const syntax = await editor.analyzeSyntax(require.resolve("../lib/structure"), "outline", null);
-    expect(syntax.parts.length).toBe(2);
+    assert.equal(adapter.handlesItem(editor), true);
+    const syntax = await editor.analyzeSyntax(
+      require.resolve("../../lib/structure"),
+      "outline",
+      null,
+    );
+    assert.equal(syntax.parts.length, 2);
     let tree;
     const lease = adapter.observeHeaders(editor, (rows) => {
       if (rows) tree = rows;
@@ -106,10 +114,10 @@ describe("Email tools", () => {
     try {
       await conditionPromise(() => tree?.length === 2, "MIME outline", 1800);
       const item = tree[1].children.at(-1);
-      expect(item.text).toContain("survey.csv");
-      expect(item.startPoint.row).toBe(30);
+      assert.ok(item.text.includes("survey.csv"));
+      assert.equal(item.startPoint.row, 30);
       adapter.navigateTo(editor, item, { focus: false });
-      expect(editor.getCursorBufferPosition().row).toBe(30);
+      assert.equal(editor.getCursorBufferPosition().row, 30);
       editor.setText("From: one@example.org\n\nText");
       await conditionPromise(() => tree?.[1]?.text === "text/plain", "replacement outline", 1800);
     } finally {
@@ -122,23 +130,23 @@ describe("Email tools", () => {
     const original = editor.getText();
     editor.setCursorBufferPosition([3, 2]);
     lumine.commands.dispatch(editor.getElement(), "eml-tools:encode-base64");
-    expect(editor.getText()).toContain("Content-Transfer-Encoding: base64");
-    expect(editor.getText()).toContain(Buffer.from("Łódź").toString("base64"));
+    assert.ok(editor.getText().includes("Content-Transfer-Encoding: base64"));
+    assert.ok(editor.getText().includes(Buffer.from("Łódź").toString("base64")));
     editor.undo();
-    expect(editor.getText()).toBe(original);
+    assert.equal(editor.getText(), original);
   });
   it("transforms selected content independently of the grammar", async () => {
     const editor = await lumine.workspace.open("sample.eml", { opener: "text-editor" });
     editor.setText("Subject: =?UTF-8?Q?Za=C5=BC=C3=B3=C5=82=C4=87?=\n\nVGVzdA==");
     editor.setCursorBufferPosition([0, 2]);
     lumine.commands.dispatch(editor.getElement(), "eml-tools:decode-encoded-words");
-    expect(editor.getText()).toContain("Subject: Zażółć");
+    assert.ok(editor.getText().includes("Subject: Zażółć"));
     editor.setSelectedBufferRange([
       [2, 0],
       [2, 4],
     ]);
     lumine.commands.dispatch(editor.getElement(), "eml-tools:decode-base64");
-    expect(editor.getText()).toContain("TesdA==");
+    assert.ok(editor.getText().includes("TesdA=="));
   });
   it("round-trips both transfer encodings on CRLF text and preserves MIME boundaries", async () => {
     const editor = await source();
@@ -150,16 +158,16 @@ describe("Email tools", () => {
       lumine.commands.dispatch(editor.getElement(), "eml-tools:encode-" + encoding);
       const encoded = editor.getText();
       const model = analyze(encoded);
-      expect(model.parts[1].encoding).toBe(encoding);
-      expect(decoded(model, model.parts[1])).toBe("Café Łódź");
+      assert.equal(model.parts[1].encoding, encoding);
+      assert.equal(decoded(model, model.parts[1]), "Café Łódź");
       editor.setCursorBufferPosition(
         editor.getBuffer().positionForCharacterIndex(model.parts[1].bodyStart),
       );
       lumine.commands.dispatch(editor.getElement(), "eml-tools:decode-" + encoding);
-      expect(editor.getText()).toContain("Café Łódź\r\n--z--");
-      expect(analyze(editor.getText()).parts[1].encoding).toBe("8bit");
+      assert.ok(editor.getText().includes("Café Łódź\r\n--z--"));
+      assert.equal(analyze(editor.getText()).parts[1].encoding, "8bit");
       editor.undo();
-      expect(editor.getText()).toBe(encoded);
+      assert.equal(editor.getText(), encoded);
     }
   });
   it("joins and wraps header continuations and quotes only the requested lines", async () => {
@@ -168,55 +176,57 @@ describe("Email tools", () => {
     const dispatch = (id) => lumine.commands.dispatch(editor.getElement(), "eml-tools:" + id);
     editor.setCursorBufferPosition([1, 1]);
     dispatch("unfold-header");
-    expect(editor.lineTextForBufferRow(0)).toContain("One two");
+    assert.ok(editor.lineTextForBufferRow(0).includes("One two"));
     editor.setCursorBufferPosition([0, 5]);
     dispatch("fold-header");
-    expect(editor.lineTextForBufferRow(1)).toMatch(/^\s/);
+    assert.match(editor.lineTextForBufferRow(1), /^\s/);
     const line = editor.getLastBufferRow() - 2;
     editor.setSelectedBufferRange([
       [line, 0],
       [line + 2, 0],
     ]);
     dispatch("toggle-quote");
-    expect(editor.getText()).toContain("> Hello\n> World\nEnd");
+    assert.ok(editor.getText().includes("> Hello\n> World\nEnd"));
     editor.setSelectedBufferRange([
       [line, 0],
       [line + 2, 0],
     ]);
     dispatch("toggle-quote");
-    expect(editor.getText()).toContain("Hello\nWorld\nEnd");
+    assert.ok(editor.getText().includes("Hello\nWorld\nEnd"));
   });
-  it("expires snapshots and preserves the original when creating a draft", async () => {
+  it("expires snapshots and preserves the original when creating a draft", async (t) => {
     const editor = await source();
     const before = editor.getText();
     const host = lumine.workspace.getWindowForElement(editor.getElement());
-    spyOn(host, "confirm").and.resolveTo(1);
+    t.mock.method(host, "confirm", async () => 1);
     const draft = await main.execute({ owner: editor }, "create-anonymized-copy");
-    expect(draft.getText()).toContain("person1@example.invalid");
-    expect(draft.getText()).not.toContain("Novak");
-    expect(draft.getPath()).toBeFalsy();
-    expect(editor.getText()).toBe(before);
+    assert.ok(draft.getText().includes("person1@example.invalid"));
+    assert.ok(!draft.getText().includes("Novak"));
+    assert.ok(!draft.getPath());
+    assert.equal(editor.getText(), before);
     draft.destroy();
     const panel = await main.execute({ owner: editor }, "show-inspector");
     editor.setText("Subject: Replacement\n\nText");
-    expect(panel.ctx.current()).toBe(false);
-    await expectAsync(panel.ctx.go(0)).toBeRejected();
+    assert.equal(panel.ctx.current(), false);
+    await assert.rejects(panel.ctx.go(0));
   });
-  it("extracts bytes exactly and numbers collisions without overwriting", async () => {
+  it("extracts bytes exactly and numbers collisions without overwriting", async (t) => {
     const editor = await source();
     const host = lumine.workspace.getWindowForElement(editor.getElement());
     const dir = await fs.mkdtemp(path.join(require("node:os").tmpdir(), "eml-tools-test-"));
     try {
-      spyOn(host, "showOpenDialog").and.resolveTo({ filePaths: [dir] });
+      t.mock.method(host, "showOpenDialog", async () => ({ filePaths: [dir] }));
       await fs.writeFile(path.join(dir, "survey.csv"), "old");
       await main.execute({ owner: editor }, "extract-attachments");
-      expect(await fs.readFile(path.join(dir, "survey.csv"), "utf8")).toBe("old");
-      expect(await fs.readFile(path.join(dir, "survey (1).csv"), "utf8")).toContain("deck,3.20");
+      assert.equal(await fs.readFile(path.join(dir, "survey.csv"), "utf8"), "old");
+      assert.ok(
+        (await fs.readFile(path.join(dir, "survey (1).csv"), "utf8")).includes("deck,3.20"),
+      );
       const dest = path.join(dir, "copy.csv");
-      spyOn(host, "showSaveDialog").and.resolveTo({ filePath: dest });
+      t.mock.method(host, "showSaveDialog", async () => ({ filePath: dest }));
       editor.setCursorBufferPosition([30, 0]);
       await main.execute({ owner: editor }, "save-mime-part");
-      expect(await fs.readFile(dest, "utf8")).toContain("deck,3.20");
+      assert.ok((await fs.readFile(dest, "utf8")).includes("deck,3.20"));
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
@@ -239,9 +249,9 @@ describe("Email tools", () => {
       .getFlattenHeaders()
       .find((h) => h.text === "Delivery Report")
       .navigate();
-    expect(inspector.section).toBe("delivery");
+    assert.equal(inspector.section, "delivery");
   });
-  it("opens a live document in the inspector and targets the clicked MIME row", async () => {
+  it("opens a live document in the inspector and targets the clicked MIME row", async (t) => {
     const editor = await source();
     editor.setText(editor.getText().replace("Riverside", "Updated"));
     lumine.commands.dispatch(editor.getElement(), "eml-tools:show-mime-structure");
@@ -251,14 +261,14 @@ describe("Email tools", () => {
       1800,
     );
     const view = lumine.workspace.getActivePaneItem();
-    expect(view.element.querySelector("h1").textContent).toContain("Updated");
+    assert.ok(view.element.querySelector("h1").textContent.includes("Updated"));
     const rows = view.element.querySelectorAll(".eml-part");
-    expect(rows.length).toBe(5);
-    const write = spyOn(lumine.clipboard, "write");
+    assert.equal(rows.length, 5);
+    const write = t.mock.method(lumine.clipboard, "write", () => {});
     lumine.commands.dispatch(rows[4].lastElementChild, "eml-tools:copy-decoded-content");
-    expect(write.calls.mostRecent().args[0]).toContain("deck");
+    assert.ok(write.mock.calls.at(-1).arguments[0].includes("deck"));
     view.show("delivery");
-    expect(view.element.textContent).toContain("mailbox.example.org");
+    assert.ok(view.element.textContent.includes("mailbox.example.org"));
     view.element.querySelector(".eml-source-link").click();
     await conditionPromise(() => lumine.workspace.getActivePaneItem() === editor, "source", 1600);
     await conditionPromise(() => editor.getCursorBufferPosition().row === 7, "delivery row", 1600);
@@ -268,16 +278,17 @@ describe("Email tools", () => {
     const view = await lumine.workspace.open(file, { opener: "eml-preview" });
     await view.ready;
     const title = view.header.querySelector("h1");
-    expect(
+    assert.equal(
       lumine.contextMenu
         .templateForElement(title)
         .some((i) => i.command === "eml-tools:show-inspector"),
-    ).toBe(true);
+      true,
+    );
     lumine.commands.dispatch(title, "eml-tools:show-inspector");
     await conditionPromise(() => lumine.workspace.getActivePaneItem() !== view, "inspector", 2000);
     const inspector = lumine.workspace.getActivePaneItem();
-    expect(inspector.element.textContent).toContain("Envelope");
-    expect(inspector.ctx.model.parts.length).toBe(5);
-    expect(main.provideNavigationAdapter().handlesItem(inspector)).toBe(true);
+    assert.ok(inspector.element.textContent.includes("Envelope"));
+    assert.equal(inspector.ctx.model.parts.length, 5);
+    assert.equal(main.provideNavigationAdapter().handlesItem(inspector), true);
   });
 });
