@@ -41,6 +41,8 @@
   overflow: auto;
   flex: 1;
   min-height: 0;
+  contain: strict;
+  background-color: var(--syntax-background-color);
   user-select: text;
   padding: var(--inspector-space);
   font-size: var(--prose-font-size);

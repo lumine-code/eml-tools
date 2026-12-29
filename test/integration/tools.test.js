@@ -231,6 +231,37 @@ describe("Email tools", () => {
       await fs.rm(dir, { recursive: true, force: true });
     }
   });
+  it("uses the shared wheel gain and keeps existing rows when revisiting a section", async () => {
+    lumine.config.set("core.smoothScrolling", false);
+    lumine.config.set("core.wheelScrollMultiplier", 0.5);
+    const editor = await source();
+    const panel = await main.execute({ owner: editor }, "show-mime-structure");
+    panel.element.style.cssText = "position:absolute;width:480px;height:220px";
+    const port = panel.viewport;
+    await waitForFrames(() => port.scrollHeight > port.clientHeight + 60);
+    const wheel = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 120 });
+    port.dispatchEvent(wheel);
+    assert.equal(wheel.defaultPrevented, true);
+    await panel.navigation.finished;
+    assert.equal(port.scrollTop, 60);
+    const pane = lumine.workspace.paneForItem(panel);
+    pane.activateItem(editor);
+    assert.equal(panel.viewport.checkVisibility(), false);
+    const active = document.activeElement;
+    panel.focus();
+    assert.equal(document.activeElement, active);
+    pane.activateItem(panel);
+    panel.focus();
+    assert.equal(document.activeElement, port);
+    assert.equal(port.scrollTop, 60);
+    const row = port.querySelector(".eml-part");
+    assert.ok(row);
+    panel.show("mime");
+    assert.equal(port.scrollTop, 0);
+    assert.equal(port.querySelector(".eml-part"), row);
+    panel.show("delivery");
+    assert.equal(port.contains(row), false);
+  });
   it("routes source and inspector through Navigation Panel after grammar changes", async () => {
     const editor = await source();
     const panel = (await lumine.packages.activatePackage("navigation-panel")).mainModule;
